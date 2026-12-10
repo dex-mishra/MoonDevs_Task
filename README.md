@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Release Kit
 
-## Getting Started
+Paste a song or short film. Get YouTube titles, a description and hashtags, turn the best into a release page, and announce it on Telegram, all in one flow.
 
-First, run the development server:
+I built it around my own horror short, [THE BULB](https://youtu.be/ERYIM3v-b-s).
+
+**Live:** _link here_ · **Demo video:** _link here_
+
+## What it does
+
+1. **Idea machine.** You give a topic (and optionally the YouTube link). Claude writes five titles, each from a different angle (curiosity, emotion, search, bold, story), with one line on why it works, plus a description and hashtags.
+2. **YouTube's rules, checked in code.** The app does not trust the AI to respect limits. It checks them itself: titles over 100 characters, `<` and `>` (YouTube rejects both), more than 60 hashtags (YouTube then ignores all of them), duplicates and spaces in hashtags. It shows a phone-search preview, which three hashtags will appear above the title, and the two lines viewers see before "…more".
+3. **Release page.** Add credits and links, click once, get a shareable page with the cover, the player, credits and links. The whole page is stored in its URL, so there is no database, and link previews (WhatsApp, X, Telegram) show the thumbnail.
+4. **Telegram announce.** One button posts the title, the opening lines, the video and the release page to a channel. It needs a passcode, so visitors to the public demo can't post.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # add your ANTHROPIC_API_KEY (Telegram is optional)
+npm run dev                  # http://localhost:3000
+npm test                     # unit tests for the YouTube checks and release links
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Deploy: import the repo on Vercel and add the same variables.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How I built it
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Next.js 16 (App Router) + TypeScript + Tailwind**, deployed on Vercel.
+- **Claude (`claude-opus-5-5`) via the official Anthropic SDK** with structured output: the response must match a Zod schema, so the UI never parses free text. Refusals and unreadable answers get their own error messages.
+- **YouTube oEmbed** reads the video's current title and channel, no API key needed.
+- **Hard limits live in `lib/youtube.ts`**, apart from the AI, and are unit-tested (`node --test`).
+- Release data is validated again when the page is opened, because anyone can edit a URL (only `http(s)` links are allowed, so a `javascript:` link can't be smuggled in).
+- Basic abuse protection: input size limits, a per-IP rate limit on the AI route, and a passcode (compared in constant time) on the Telegram route.
 
-## Learn More
+**Tools:** Claude Code for most of the code, which I reviewed, tested in the browser and adjusted.
 
-To learn more about Next.js, take a look at the following resources:
+## Shortcuts I took on purpose
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- The rate limit is in memory, so it resets when a serverless instance restarts. Fine for a demo; Redis for real traffic.
+- Release pages live in the URL, so links are long and there are no pretty slugs or view counts. A small database would fix both.
+- The release page shows the first 600 characters of the description to keep links short.
+- The phone preview and the "…more" cut are approximations; YouTube changes them by device.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## What I'd add next
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Release bot:** watch a channel's RSS feed and run this flow automatically on every new upload (Discord too).
+- **A/B titles:** YouTube now tests titles natively; export the top three straight into it.
+- **Thumbnail check:** flag text too small to read at phone size.
+- Saved projects and short links (needs a database and sign-in).
