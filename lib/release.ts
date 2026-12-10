@@ -18,6 +18,20 @@ export const ReleaseSchema = z.object({
 
 export type Release = z.infer<typeof ReleaseSchema>;
 
+/** One entry per person, in first-seen order: "Devansh Mishra" as Director and Writer shows once.
+ *  "A & B" or "A, B" in one credit counts as two people. */
+export function groupCredits(credits: Release["credits"]): { name: string; roles: string[] }[] {
+  const people = new Map<string, { name: string; roles: string[] }>();
+  for (const { role, name: names } of credits) {
+    for (const name of names.split(/\s*[&,]\s*/).map((n) => n.trim()).filter(Boolean)) {
+      const key = name.toLowerCase();
+      const person = people.get(key) ?? people.set(key, { name, roles: [] }).get(key)!;
+      if (!person.roles.some((r) => r.toLowerCase() === role.trim().toLowerCase())) person.roles.push(role.trim());
+    }
+  }
+  return [...people.values()];
+}
+
 function toBase64Url(text: string): string {
   let bin = "";
   for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);

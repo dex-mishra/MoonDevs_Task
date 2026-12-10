@@ -2,11 +2,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { decodeRelease } from "@/lib/release";
+import { decodeRelease, groupCredits } from "@/lib/release";
 import { aboveFold, thumbnail, watchUrl } from "@/lib/youtube";
 
 // The whole page comes from the URL and renders without any fetch, so blocking on it is fine.
 export const instant = false;
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter((w) => /^\p{L}/u.test(w))
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+
+function Label({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.25em] text-muted">
+      <span aria-hidden className="h-3.5 w-1 rounded-full bg-accent shadow-glow-purple" />
+      {children}
+    </h2>
+  );
+}
 
 type Props = { searchParams: Promise<{ d?: string | string[] }> };
 
@@ -31,9 +48,14 @@ export default async function ReleasePage({ searchParams }: Props) {
   const r = await load(searchParams);
   if (!r) notFound();
 
+  // First paragraph is the hook, shown large; the rest reads as body text.
+  const [lead, ...rest] = r.description.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const people = groupCredits(r.credits);
+  const about = Boolean(lead) || r.hashtags.length > 0;
+
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-5 sm:px-6 sm:py-6">
+    <main className="mx-auto w-full max-w-4xl px-4 py-5 sm:px-6 sm:py-6">
       <nav className="flex">
         <Link href="/" className="flex items-center gap-2.5 bg-surface rounded-2xl border border-border px-3 py-2 text-sm shadow-card hover:border-accent/60">
           <img src="/brand/logo.png" alt="" className="h-6 w-6 invert" />
@@ -79,34 +101,55 @@ export default async function ReleasePage({ searchParams }: Props) {
         </div>
       </section>
 
-      {(r.description || r.credits.length > 0 || r.hashtags.length > 0) && (
-        <section className="bg-surface mt-5 space-y-8 rounded-card border border-border p-5 shadow-card sm:p-7">
-          {r.description && <p className="whitespace-pre-line leading-relaxed">{r.description}</p>}
+      {(about || people.length > 0) && (
+        <div className={`mt-5 grid gap-5 ${about && people.length ? "md:grid-cols-[1.45fr_1fr]" : ""}`}>
+          {about && (
+            <section className="bg-surface rounded-card border border-border p-6 shadow-card sm:p-8">
+              <Label>About the {r.kind === "film" ? "film" : "song"}</Label>
+              {lead && <p className="mt-4 text-xl font-medium leading-relaxed text-ink sm:text-[1.35rem]">{lead}</p>}
+              {rest.length > 0 && (
+                <div className="mt-5 space-y-4 leading-relaxed text-muted">
+                  {rest.map((p, i) => (
+                    <p key={i} className="whitespace-pre-line">
+                      {p}
+                    </p>
+                  ))}
+                </div>
+              )}
+              {r.hashtags.length > 0 && (
+                <div className="mt-7 flex flex-wrap gap-1.5 border-t border-border pt-5">
+                  {r.hashtags.map((h) => (
+                    <span key={h} className="rounded-full bg-accent/15 px-2.5 py-0.5 text-sm font-medium text-[#d9b3ff]">
+                      {h}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
 
-          {r.credits.length > 0 && (
-            <div>
-              <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-muted">Credits</h2>
-              <dl className="mt-3 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                {r.credits.map((c, i) => (
-                  <div key={i} className="flex justify-between gap-4 border-b border-border py-2.5">
-                    <dt className="text-muted">{c.role}</dt>
-                    <dd className="text-right font-semibold">{c.name}</dd>
-                  </div>
+          {people.length > 0 && (
+            <section className="bg-surface self-start rounded-card border border-border p-6 shadow-card sm:p-8">
+              <Label>Credits</Label>
+              <ul className="mt-5 space-y-4">
+                {people.map((p) => (
+                  <li key={p.name} className="flex items-center gap-3.5">
+                    <span
+                      aria-hidden
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-500 text-sm font-extrabold text-black shadow-glow-yellow"
+                    >
+                      {initials(p.name)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-lg font-bold leading-tight">{p.name}</p>
+                      <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.15em] text-[#d9b3ff]">{p.roles.join(" · ")}</p>
+                    </div>
+                  </li>
                 ))}
-              </dl>
-            </div>
+              </ul>
+            </section>
           )}
-
-          {r.hashtags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {r.hashtags.map((h) => (
-                <span key={h} className="rounded-full bg-accent/15 px-2.5 py-0.5 text-sm font-medium text-[#d9b3ff]">
-                  {h}
-                </span>
-              ))}
-            </div>
-          )}
-        </section>
+        </div>
       )}
 
       <footer className="mt-10 pb-4 text-sm">

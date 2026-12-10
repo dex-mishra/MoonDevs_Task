@@ -1,7 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseVideoId, checkTitle, checkHashtags, checkDescription, aboveFold } from "./youtube.ts";
-import { encodeRelease, decodeRelease, type Release } from "./release.ts";
+import { encodeRelease, decodeRelease, groupCredits, type Release } from "./release.ts";
+
+test("groupCredits merges one person's roles, keeps order", () => {
+  assert.deepEqual(
+    groupCredits([
+      { role: "Director", name: "Devansh Mishra" },
+      { role: "Writer", name: "devansh mishra " },
+      { role: "director", name: "Devansh Mishra" },
+      { role: "Cast", name: "Devansh Mishra & Shivansh, Aarav" },
+    ]),
+    [
+      { name: "Devansh Mishra", roles: ["Director", "Writer", "Cast"] },
+      { name: "Shivansh", roles: ["Cast"] },
+      { name: "Aarav", roles: ["Cast"] },
+    ],
+  );
+});
 
 test("parseVideoId handles every common link shape", () => {
   const id = "ERYIM3v-b-s";
