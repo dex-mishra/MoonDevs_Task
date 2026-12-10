@@ -1,26 +1,96 @@
 @import "tailwindcss";
 
+/* Liquid glass on white: black liquid drifts behind frosted white glass. Monochrome;
+   colour only says a status. Black and white also match The Moon Devs' own brand. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #ffffff;
+  --surface: rgb(255 255 255 / 0.84);
+  --border: rgb(0 0 0 / 0.1);
+  --text: #0a0a10;
+  --text-muted: #4b4b5a;
+  --brand-500: #14141c;
+  --brand-600: #000000;
+  --brand-soft: rgb(0 0 0 / 0.07);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 10px 34px rgb(0 0 0 / 0.1);
+  --glass-blur: 14px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-soft: var(--brand-soft);
+  --color-neutral-bg: rgb(0 0 0 / 0.06);
+  --color-success-bg: #e3f5ea;
+  --color-success-fg: #17613a;
+  --color-warning-bg: #fbf0d3;
+  --color-warning-fg: #7c5200;
+  --color-danger-bg: #fbe5e5;
+  --color-danger-fg: #9b1f1f;
+  --radius-card: 18px;
+  --shadow-card: var(--shadow-card);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-inter);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* Frosted glass: the only element that blurs, so the page stays smooth. */
+.bg-surface {
+  background: var(--surface);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+}
+html.lite .bg-surface {
+  background: rgb(255 255 255 / 0.93);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Titles that sit straight on the liquid invert, so they stay readable over a black shape. */
+.on-liquid {
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
+.liquid-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  contain: strict;
+  pointer-events: none;
+}
+.liquid-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* No WebGL2: still black liquid on white, drawn by CSS at no animation cost. */
+html.liquid-static .liquid-canvas {
+  display: none;
+}
+html.liquid-static .liquid-bg {
+  background:
+    radial-gradient(ellipse 22% 30% at 8% 18%, #0a0a10 98%, transparent 100%),
+    radial-gradient(ellipse 16% 22% at 92% 70%, #0a0a10 98%, transparent 100%),
+    radial-gradient(ellipse 12% 15% at 70% 8%, #0a0a10 98%, transparent 100%),
+    #fff;
 }

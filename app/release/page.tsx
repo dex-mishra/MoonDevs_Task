@@ -31,23 +31,23 @@ export default async function ReleasePage({ searchParams }: Props) {
   const r = await load(searchParams);
   if (!r) notFound();
 
+
   return (
-    <main className="relative min-h-screen overflow-hidden bg-black text-zinc-100">
-      <img
-        src={thumbnail(r.videoId)}
-        alt=""
-        aria-hidden
-        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-3xl"
-      />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/70 to-black" />
+    <main className="mx-auto w-full max-w-3xl px-4 py-5 sm:px-6 sm:py-6">
+      <nav className="flex">
+        <Link href="/" className="flex items-center gap-2.5 rounded-2xl bg-black px-3 py-2 text-sm text-white shadow-card hover:bg-black/90">
+          <img src="/brand/logo.png" alt="" className="h-6 w-6 invert" />
+          <span className="font-semibold">Release Kit</span>
+        </Link>
+      </nav>
 
-      <div className="relative mx-auto max-w-3xl px-5 py-14 sm:py-20">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-amber-300">
-          {r.kind === "film" ? "Short film · Out now" : "New release · Out now"}
-        </p>
-        <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-5xl">{r.title}</h1>
+      <header className="mt-12 sm:mt-16">
+        <p className="on-liquid text-sm font-bold uppercase tracking-[0.25em]">{r.kind === "film" ? "Short film · Out now" : "New release · Out now"}</p>
+        <h1 className="on-liquid mt-3 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">{r.title}</h1>
+      </header>
 
-        <div className="mt-8 aspect-video overflow-hidden rounded-xl border border-white/10 shadow-2xl shadow-amber-500/10">
+      <section className="bg-surface mt-8 rounded-card border border-border p-3 shadow-card sm:p-4">
+        <div className="aspect-video overflow-hidden rounded-xl bg-black">
           <iframe
             className="h-full w-full"
             src={`https://www.youtube-nocookie.com/embed/${r.videoId}`}
@@ -56,15 +56,14 @@ export default async function ReleasePage({ searchParams }: Props) {
             allowFullScreen
           />
         </div>
-
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2 px-1 pb-1 pt-4">
           <a
             href={watchUrl(r.videoId)}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full bg-amber-400 px-5 py-2.5 text-sm font-semibold text-black hover:bg-amber-300"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-white hover:bg-brand-600"
           >
-            Watch on YouTube
+            Watch on YouTube <span aria-hidden>→</span>
           </a>
           {r.links.map((l) => (
             <a
@@ -72,35 +71,49 @@ export default async function ReleasePage({ searchParams }: Props) {
               href={l.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium hover:bg-white/10"
+              className="rounded-xl border border-border bg-white px-4 py-2.5 font-medium hover:bg-neutral-bg"
             >
               {l.label}
             </a>
           ))}
         </div>
+      </section>
 
-        {r.description && <p className="mt-10 whitespace-pre-line leading-relaxed text-zinc-300">{r.description}</p>}
+      {(r.description || r.credits.length > 0 || r.hashtags.length > 0) && (
+        <section className="bg-surface mt-5 space-y-8 rounded-card border border-border p-5 shadow-card sm:p-7">
+          {r.description && <p className="whitespace-pre-line leading-relaxed">{r.description}</p>}
 
-        {r.credits.length > 0 && (
-          <section className="mt-12">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.3em] text-zinc-500">Credits</h2>
-            <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
-              {r.credits.map((c, i) => (
-                <div key={i} className="flex justify-between gap-4 border-b border-white/10 pb-2">
-                  <dt className="text-zinc-400">{c.role}</dt>
-                  <dd className="text-right font-medium">{c.name}</dd>
-                </div>
+          {r.credits.length > 0 && (
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-muted">Credits</h2>
+              <dl className="mt-3 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+                {r.credits.map((c, i) => (
+                  <div key={i} className="flex justify-between gap-4 border-b border-border py-2.5">
+                    <dt className="text-muted">{c.role}</dt>
+                    <dd className="text-right font-semibold">{c.name}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+
+          {r.hashtags.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {r.hashtags.map((h) => (
+                <span key={h} className="rounded-full bg-neutral-bg px-2.5 py-0.5 text-sm font-medium text-muted">
+                  {h}
+                </span>
               ))}
-            </dl>
-          </section>
-        )}
+            </div>
+          )}
+        </section>
+      )}
 
-        {r.hashtags.length > 0 && <p className="mt-10 text-sm text-amber-200/70">{r.hashtags.join(" ")}</p>}
-
-        <footer className="mt-16 text-xs text-zinc-600">
-          Made with <Link href="/" className="underline hover:text-zinc-400">Release Kit</Link>
-        </footer>
-      </div>
+      <footer className="mt-10 pb-4 text-sm">
+        <Link href="/" className="bg-surface inline-block rounded-full border border-border px-3 py-1 text-muted hover:text-ink">
+          Made with Release Kit
+        </Link>
+      </footer>
     </main>
   );
 }
