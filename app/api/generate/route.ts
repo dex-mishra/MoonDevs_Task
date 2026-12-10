@@ -1,4 +1,4 @@
-import { ApiError, FinishReason, GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { ApiError, FinishReason, GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { checkHashtags, parseVideoId } from "@/lib/youtube";
 
@@ -88,7 +88,6 @@ export async function POST(req: Request) {
         systemInstruction: SYSTEM,
         responseMimeType: "application/json",
         responseJsonSchema: z.toJSONSchema(Kit),
-        thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
       },
     });
     const finish = res.candidates?.[0]?.finishReason;
@@ -111,6 +110,7 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     if (err instanceof ApiError) {
+      console.error("Gemini error", err.status, err.message);
       if (err.status === 401 || err.status === 403) return fail(503, "The server's API key was rejected.");
       if (err.status === 429) return fail(429, "The free AI quota is used up for now. Try again in a minute.");
       return fail(502, `The AI service returned an error (${err.status}).`);
