@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Black liquid drifting on white, drawn by a tiny fragment shader (one full-screen triangle).
+ * Neon-yellow liquid drifting on black with a purple neon rim and glow, drawn by a tiny fragment shader (one full-screen triangle).
  * - Shapes are metaballs that stretch, squash and pinch off, warped by noise, so they read as
  *   liquid rather than circles. Lit with a soft specular highlight and a thin rim.
  * - Cheap by design: rendered at reduced resolution and capped at 30fps; the browser upscales.
@@ -73,12 +73,14 @@ void main() {
   float spec = pow(clamp(dot(n, H), 0.0, 1.0), 48.0);
   float rim = pow(1.0 - clamp(n.z, 0.0, 1.0), 2.0);
 
-  vec3 liquid = mix(vec3(0.015, 0.015, 0.02), vec3(0.09, 0.09, 0.115), diff * 0.55 + depth * 0.2);
-  liquid += vec3(0.85) * spec * 0.55 + vec3(0.30, 0.31, 0.36) * rim * 0.45;
+  // Neon yellow body, white specular, purple neon rim (The Moon Devs' accent).
+  vec3 purple = vec3(0.70, 0.30, 1.0);
+  vec3 liquid = mix(vec3(0.62, 0.52, 0.02), vec3(1.0, 0.90, 0.24), diff * 0.7 + depth * 0.3);
+  liquid += vec3(1.0) * spec * 0.6 + purple * rim * 0.9;
 
-  // Soft contact shadow on the white around the liquid.
-  float shadow = smoothstep(0.08, T, F) * 0.07;
-  vec3 paper = vec3(1.0) - shadow;
+  // Black page with a soft purple neon glow around the liquid.
+  float glow = smoothstep(0.04, T, F) * 0.38;
+  vec3 paper = vec3(0.018, 0.016, 0.026) + purple * 0.55 * glow;
   o = vec4(mix(paper, liquid, mask), 1.0);
 }`;
 

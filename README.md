@@ -28,7 +28,7 @@ Deploy: import the repo on Vercel and add the same variables.
 
 - **Next.js 16 (App Router) + TypeScript + Tailwind**, deployed on Vercel.
 - **Gemini (`gemini-3.5-flash`, free tier) via Google's `@google/genai` SDK** with JSON output shaped by a Zod schema. The schema only guides the model, so the server validates every answer against it before the UI sees it. Blocked and unreadable answers get their own error messages.
-- **Design:** black liquid drifting behind frosted white glass, in The Moon Devs' own black and white with their logo. Colour appears only for status ("must fix", "page ready"). The liquid is a small WebGL2 shader drawn at reduced resolution. It slows down or freezes on weak machines, pauses in background tabs, respects reduced motion, and falls back to plain CSS without WebGL.
+- **Design:** neon-yellow liquid drifting on black behind dark frosted glass, with The Moon Devs' logo and their purple neon for highlights (the liquid's rim glow, the selected title, focus rings). Yellow means "do this": every main button is yellow. The liquid is a small WebGL2 shader drawn at reduced resolution. It slows down or freezes on weak machines, pauses in background tabs, respects reduced motion, and falls back to plain CSS without WebGL.
 - **YouTube oEmbed** reads the video's current title and channel, no API key needed.
 - **Hard limits live in `lib/youtube.ts`**, apart from the AI, and are unit-tested (`node --test`).
 - Release data is validated again when the page is opened, because anyone can edit a URL (only `http(s)` links are allowed, so a `javascript:` link can't be smuggled in).

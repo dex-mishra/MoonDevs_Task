@@ -35,7 +35,7 @@ export default async function ReleasePage({ searchParams }: Props) {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-5 sm:px-6 sm:py-6">
       <nav className="flex">
-        <Link href="/" className="flex items-center gap-2.5 rounded-2xl bg-black px-3 py-2 text-sm text-white shadow-card hover:bg-black/90">
+        <Link href="/" className="flex items-center gap-2.5 bg-surface rounded-2xl border border-border px-3 py-2 text-sm shadow-card hover:border-accent/60">
           <img src="/brand/logo.png" alt="" className="h-6 w-6 invert" />
           <span className="font-semibold">Release Kit</span>
         </Link>
@@ -61,7 +61,7 @@ export default async function ReleasePage({ searchParams }: Props) {
             href={watchUrl(r.videoId)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-white hover:bg-brand-600"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-black shadow-glow-yellow hover:bg-brand-600"
           >
             Watch on YouTube <span aria-hidden>→</span>
           </a>
@@ -71,7 +71,7 @@ export default async function ReleasePage({ searchParams }: Props) {
               href={l.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-xl border border-border bg-white px-4 py-2.5 font-medium hover:bg-neutral-bg"
+              className="rounded-xl border border-border bg-white/5 px-4 py-2.5 font-medium hover:border-accent/60 hover:bg-white/10"
             >
               {l.label}
             </a>
@@ -100,7 +100,7 @@ export default async function ReleasePage({ searchParams }: Props) {
           {r.hashtags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {r.hashtags.map((h) => (
-                <span key={h} className="rounded-full bg-neutral-bg px-2.5 py-0.5 text-sm font-medium text-muted">
+                <span key={h} className="rounded-full bg-accent/15 px-2.5 py-0.5 text-sm font-medium text-[#d9b3ff]">
                   {h}
                 </span>
               ))}

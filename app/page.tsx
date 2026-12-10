@@ -18,11 +18,11 @@ const DEFAULT_CREDITS: Record<Kind, Row[]> = {
 const REPO = "https://github.com/dex-mishra/MoonDevs_Task";
 
 const input =
-  "w-full rounded-xl border border-border bg-white/90 px-3 py-2.5 text-base text-ink placeholder:text-muted/70 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-soft";
+  "w-full rounded-xl border border-border bg-field px-3 py-2.5 text-base text-ink placeholder:text-muted/70 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-soft";
 const btnPrimary =
-  "inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-white transition hover:bg-brand-600 disabled:opacity-50";
+  "inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-black shadow-glow-yellow transition hover:bg-brand-600 disabled:opacity-50";
 const btnSecondary =
-  "inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-2 font-medium text-ink transition hover:bg-neutral-bg disabled:opacity-50";
+  "inline-flex items-center gap-2 rounded-xl border border-border bg-white/5 px-4 py-2 font-medium text-ink transition hover:bg-neutral-bg disabled:opacity-50";
 
 async function post<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -84,7 +84,7 @@ function Card({ step, title, hint, children }: { step: string; title: string; hi
   return (
     <section className="bg-surface rounded-card border border-border p-5 shadow-card sm:p-7">
       <div className="mb-5 flex items-start gap-3">
-        <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-500 font-mono text-xs font-bold text-white">{step}</span>
+        <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-500 font-mono text-xs font-bold text-black shadow-glow-yellow">{step}</span>
         <div>
           <h2 className="text-xl font-extrabold tracking-tight">{title}</h2>
           {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
@@ -125,13 +125,13 @@ function Rows({ rows, setRows, a, b, max }: { rows: Row[]; setRows: (r: Row[]) =
 function TopBar() {
   return (
     <nav className="flex items-center justify-between gap-3">
-      <div className="flex items-center gap-3 rounded-2xl bg-black px-3 py-2 text-white shadow-card">
+      <div className="flex items-center gap-3 bg-surface rounded-2xl border border-border px-3 py-2 shadow-card">
         <img src="/brand/logo.png" alt="The Moon Devs" className="h-8 w-8 invert" />
         <span className="font-bold">Release Kit</span>
-        <span className="hidden text-sm text-white/60 sm:inline">for TheMoonDevs</span>
+        <span className="hidden text-sm text-muted sm:inline">for TheMoonDevs</span>
       </div>
-      <div className="rounded-2xl bg-black p-1.5 shadow-card">
-        <a href={REPO} target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-white px-4 py-1.5 text-sm font-semibold text-black hover:bg-white/90">
+      <div className="bg-surface rounded-2xl border border-border p-1.5 shadow-card">
+        <a href={REPO} target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-brand-500 px-4 py-1.5 text-sm font-semibold text-black shadow-glow-yellow hover:bg-brand-600">
           View code
         </a>
       </div>
@@ -256,7 +256,7 @@ export default function Home() {
                     setKind(k);
                     if (credits.every((c) => !c.b)) setCredits(DEFAULT_CREDITS[k]);
                   }}
-                  className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${kind === k ? "bg-brand-500 text-white" : "text-muted hover:text-ink"}`}
+                  className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${kind === k ? "bg-brand-500 text-black" : "text-muted hover:text-ink"}`}
                 >
                   {k === "film" ? "Short film" : "Song"}
                 </button>
@@ -300,10 +300,10 @@ export default function Home() {
                         type="button"
                         aria-pressed={on}
                         onClick={() => setTitle(t.title)}
-                        className={`block w-full rounded-xl border p-3.5 text-left transition ${on ? "border-brand-500 bg-white ring-4 ring-brand-soft" : "border-border bg-white/70 hover:bg-white"}`}
+                        className={`block w-full rounded-xl border p-3.5 text-left transition ${on ? "border-accent bg-accent/10 shadow-glow-purple" : "border-border bg-white/[0.03] hover:border-accent/50 hover:bg-white/[0.06]"}`}
                       >
                         <span className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full bg-neutral-bg px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider text-muted">{t.angle}</span>
+                          <span className="rounded-full bg-accent/15 px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#d9b3ff]">{t.angle}</span>
                           <span className="font-semibold">{t.title}</span>
                           <span className="font-mono text-xs text-muted">{t.title.length}</span>
                         </span>
@@ -322,7 +322,7 @@ export default function Home() {
 
                 <div>
                   <p className="mb-2 text-sm text-muted">How it looks in phone search (approximate)</p>
-                  <div className="overflow-hidden rounded-xl border border-border bg-white">
+                  <div className="overflow-hidden rounded-xl border border-border bg-[#0f0f0f]">
                     {videoId ? <img src={thumbnail(videoId)} alt="" className="aspect-video w-full object-cover" /> : <div className="aspect-video w-full bg-neutral-bg" />}
                     <div className="flex gap-3 p-3">
                       <div className="h-9 w-9 shrink-0 rounded-full bg-neutral-bg" />
@@ -350,7 +350,7 @@ export default function Home() {
                   <textarea className={`${input} mt-1.5 min-h-48`} value={description} onChange={(e) => setDescription(e.target.value)} />
                   <Issues issues={checkDescription(description)} />
                 </label>
-                <div className="rounded-xl border border-dashed border-border bg-white/60 p-3">
+                <div className="rounded-xl border border-dashed border-accent/40 bg-field p-3">
                   <p className="mb-1 text-sm text-muted">What most viewers see before &quot;…more&quot;</p>
                   <p className="whitespace-pre-line">{aboveFold(description) || "—"}</p>
                 </div>
