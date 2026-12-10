@@ -8,7 +8,7 @@ I built it around my own horror short, [THE BULB](https://youtu.be/ERYIM3v-b-s).
 
 ## What it does
 
-1. **Idea machine.** You give a topic (and optionally the YouTube link). Claude writes five titles, each from a different angle (curiosity, emotion, search, bold, story), with one line on why it works, plus a description and hashtags.
+1. **Idea machine.** You give a topic (and optionally the YouTube link). Gemini writes five titles, each from a different angle (curiosity, emotion, search, bold, story), with one line on why it works, plus a description and hashtags.
 2. **YouTube's rules, checked in code.** The app does not trust the AI to respect limits. It checks them itself: titles over 100 characters, `<` and `>` (YouTube rejects both), more than 60 hashtags (YouTube then ignores all of them), duplicates and spaces in hashtags. It shows a phone-search preview, which three hashtags will appear above the title, and the two lines viewers see before "…more".
 3. **Release page.** Add credits and links, click once, get a shareable page with the cover, the player, credits and links. The whole page is stored in its URL, so there is no database, and link previews (WhatsApp, X, Telegram) show the thumbnail.
 4. **Telegram announce.** One button posts the title, the opening lines, the video and the release page to a channel. It needs a passcode, so visitors to the public demo can't post.
@@ -17,7 +17,7 @@ I built it around my own horror short, [THE BULB](https://youtu.be/ERYIM3v-b-s).
 
 ```bash
 npm install
-cp .env.example .env.local   # add your ANTHROPIC_API_KEY (Telegram is optional)
+cp .env.example .env.local   # add a free GEMINI_API_KEY (Telegram is optional)
 npm run dev                  # http://localhost:3000
 npm test                     # unit tests for the YouTube checks and release links
 ```
@@ -27,7 +27,7 @@ Deploy: import the repo on Vercel and add the same variables.
 ## How I built it
 
 - **Next.js 16 (App Router) + TypeScript + Tailwind**, deployed on Vercel.
-- **Claude (`claude-opus-5-5`) via the official Anthropic SDK** with structured output: the response must match a Zod schema, so the UI never parses free text. Refusals and unreadable answers get their own error messages.
+- **Gemini (`gemini-3.5-flash-lite`, free tier) via Google's `@google/genai` SDK** with JSON output shaped by a Zod schema. The schema only guides the model, so the server validates every answer against it before the UI sees it. Blocked and unreadable answers get their own error messages.
 - **YouTube oEmbed** reads the video's current title and channel, no API key needed.
 - **Hard limits live in `lib/youtube.ts`**, apart from the AI, and are unit-tested (`node --test`).
 - Release data is validated again when the page is opened, because anyone can edit a URL (only `http(s)` links are allowed, so a `javascript:` link can't be smuggled in).

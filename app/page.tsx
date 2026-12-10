@@ -371,7 +371,7 @@ export default function Home() {
           )}
         </div>
 
-        <footer className="mt-12 text-xs text-zinc-600">Titles by Claude. Limits and checks by YouTube&apos;s published rules, enforced in code.</footer>
+        <footer className="mt-12 text-xs text-zinc-600">Titles by Gemini. Limits and checks by YouTube&apos;s published rules, enforced in code.</footer>
       </div>
     </main>
   );

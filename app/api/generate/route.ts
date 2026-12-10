@@ -1,5 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { ApiError, FinishReason, GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { checkHashtags, parseVideoId } from "@/lib/youtube";
 
@@ -54,7 +53,8 @@ async function videoInfo(id: string): Promise<{ title: string; author: string } 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
 export async function POST(req: Request) {
-  if (!process.env.ANTHROPIC_API_KEY) return fail(503, "The server has no ANTHROPIC_API_KEY set.");
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return fail(503, "The server has no GEMINI_API_KEY set.");
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
   if (rateLimited(ip)) return fail(429, "Too many requests. Try again in a few minutes.");
 
@@ -80,17 +80,26 @@ export async function POST(req: Request) {
     .join("\n\n");
 
   try {
-    const client = new Anthropic();
-    const res = await client.messages.parse({
-      model: "claude-opus-5-5",
-      max_tokens: 16000,
-      system: SYSTEM,
-      messages: [{ role: "user", content: prompt }],
-      output_config: { effort: "low", format: zodOutputFormat(Kit) },
+    const ai = new GoogleGenAI({ apiKey });
+    const res = await ai.models.generateContent({
+      model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+      contents: prompt,
+      config: {
+        systemInstruction: SYSTEM,
+        responseMimeType: "application/json",
+        responseJsonSchema: z.toJSONSchema(Kit),
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+      },
     });
-    if (res.stop_reason === "refusal") return fail(422, "The model declined this request. Try rewording the topic.");
-    const kit = res.parsed_output;
-    if (!kit) return fail(502, "The model returned an unreadable answer. Try again.");
+    const finish = res.candidates?.[0]?.finishReason;
+    if (res.promptFeedback?.blockReason || finish === FinishReason.SAFETY || finish === FinishReason.PROHIBITED_CONTENT)
+      return fail(422, "The model declined this request. Try rewording the topic.");
+    // The schema guides the model but is not a guarantee, so the answer is validated here.
+    let kit: z.infer<typeof Kit> | null = null;
+    try {
+      kit = Kit.parse(JSON.parse(res.text ?? ""));
+    } catch {}
+    if (!kit || kit.titles.length === 0) return fail(502, "The model returned an unreadable answer. Try again.");
 
     return Response.json({
       video,
@@ -101,9 +110,11 @@ export async function POST(req: Request) {
       },
     });
   } catch (err) {
-    if (err instanceof Anthropic.AuthenticationError) return fail(503, "The server's API key was rejected.");
-    if (err instanceof Anthropic.RateLimitError) return fail(429, "The AI service is busy. Try again in a minute.");
-    if (err instanceof Anthropic.APIError) return fail(502, `The AI service returned an error (${err.status}).`);
+    if (err instanceof ApiError) {
+      if (err.status === 401 || err.status === 403) return fail(503, "The server's API key was rejected.");
+      if (err.status === 429) return fail(429, "The free AI quota is used up for now. Try again in a minute.");
+      return fail(502, `The AI service returned an error (${err.status}).`);
+    }
     console.error(err);
     return fail(500, "Something went wrong while generating.");
   }
