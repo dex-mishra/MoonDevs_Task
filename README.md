@@ -4,7 +4,7 @@ Paste a song or short film. Get YouTube titles, a description and hashtags, turn
 
 I built it around my own horror short, [THE BULB](https://youtu.be/ERYIM3v-b-s).
 
-**Live:** _link here_ · **Demo video:** _link here_
+**Live:** https://dex-release-kit.vercel.app · **Demo video:** _link here_
 
 ## What it does
 
@@ -27,7 +27,7 @@ Deploy: import the repo on Vercel and add the same variables.
 ## How I built it
 
 - **Next.js 16 (App Router) + TypeScript + Tailwind**, deployed on Vercel.
-- **Gemini (`gemini-3.5-flash-lite`, free tier) via Google's `@google/genai` SDK** with JSON output shaped by a Zod schema. The schema only guides the model, so the server validates every answer against it before the UI sees it. Blocked and unreadable answers get their own error messages.
+- **Gemini (`gemini-3.5-flash`, free tier) via Google's `@google/genai` SDK** with JSON output shaped by a Zod schema. The schema only guides the model, so the server validates every answer against it before the UI sees it. Blocked and unreadable answers get their own error messages.
 - **YouTube oEmbed** reads the video's current title and channel, no API key needed.
 - **Hard limits live in `lib/youtube.ts`**, apart from the AI, and are unit-tested (`node --test`).
 - Release data is validated again when the page is opened, because anyone can edit a URL (only `http(s)` links are allowed, so a `javascript:` link can't be smuggled in).
